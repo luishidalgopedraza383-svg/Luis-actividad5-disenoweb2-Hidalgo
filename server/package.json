@@ -1,0 +1,31 @@
+{
+  "name": "@vite-chat/server",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Express 5 + Socket.IO server: serves the built SPA and the websocket on the same origin",
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "build": "tsup",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@vite-chat/shared": "workspace:*",
+    "express": "5.2.1",
+    "multer": "2.2.0",
+    "socket.io": "4.8.3",
+    "zod": "4.4.3"
+  },
+  "devDependencies": {
+    "@types/express": "5.0.6",
+    "@types/multer": "2.2.0",
+    "@types/node": "26.1.1",
+    "@types/supertest": "7.2.1",
+    "supertest": "7.2.2",
+    "tsup": "8.5.1",
+    "tsx": "4.23.1",
+    "typescript": "5.9.3",
+    "vitest": "4.1.10"
+  }
+}
