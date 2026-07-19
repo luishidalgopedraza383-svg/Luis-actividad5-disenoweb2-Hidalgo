@@ -1,0 +1,33 @@
+{
+  "name": "@vite-chat/web",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Vue 3 chat client: rooms, presence, typing, reactions, file sharing",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "typecheck": "vue-tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@dicebear/collection": "9.4.2",
+    "@dicebear/core": "9.4.3",
+    "@vite-chat/shared": "workspace:*",
+    "pinia": "4.0.2",
+    "socket.io-client": "4.8.3",
+    "vue": "3.5.40",
+    "vue-router": "5.2.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "4.3.3",
+    "@types/node": "26.1.1",
+    "@vitejs/plugin-vue": "6.0.8",
+    "tailwindcss": "4.3.3",
+    "typescript": "5.9.3",
+    "vite": "8.1.5",
+    "vitest": "4.1.10",
+    "vue-tsc": "3.3.7"
+  }
+}

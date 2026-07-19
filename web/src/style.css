@@ -1,0 +1,64 @@
+@import 'tailwindcss';
+
+/* Class-based dark mode: the inline script in index.html and ThemeToggle
+   stamp `.dark` on <html>. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: 'Inter var', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+  --color-brand-50: oklch(0.97 0.02 293);
+  --color-brand-100: oklch(0.94 0.04 293);
+  --color-brand-200: oklch(0.89 0.08 293);
+  --color-brand-300: oklch(0.81 0.12 293);
+  --color-brand-400: oklch(0.71 0.17 293);
+  --color-brand-500: oklch(0.61 0.22 293);
+  --color-brand-600: oklch(0.54 0.24 293);
+  --color-brand-700: oklch(0.49 0.22 293);
+  --color-brand-800: oklch(0.43 0.18 293);
+  --color-brand-900: oklch(0.38 0.14 293);
+  --color-brand-950: oklch(0.28 0.1 293);
+
+  --animate-toast-in: toast-in 0.25s ease-out;
+  --animate-typing-dot: typing-dot 1.2s infinite ease-in-out;
+
+  @keyframes toast-in {
+    from {
+      opacity: 0;
+      transform: translateY(-0.5rem);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes typing-dot {
+    0%,
+    60%,
+    100% {
+      transform: translateY(0);
+      opacity: 0.4;
+    }
+    30% {
+      transform: translateY(-3px);
+      opacity: 1;
+    }
+  }
+}
+
+html,
+body,
+#app {
+  height: 100%;
+}
+
+body {
+  @apply bg-zinc-100 text-zinc-900 antialiased dark:bg-zinc-950 dark:text-zinc-100;
+}
+
+/* Subtle scrollbars that fit both themes. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgb(161 161 170 / 0.5) transparent;
+}
