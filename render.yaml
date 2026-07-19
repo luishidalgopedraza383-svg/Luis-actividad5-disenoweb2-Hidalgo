@@ -1,0 +1,9 @@
+# Render blueprint. Connect the repo at https://dashboard.render.com/blueprints
+# and Render builds the Dockerfile as-is. Websockets work on the free plan.
+services:
+  - type: web
+    name: vite-chat
+    runtime: docker
+    plan: free
+    healthCheckPath: /healthz
+    autoDeploy: true

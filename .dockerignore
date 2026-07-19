@@ -1,0 +1,13 @@
+node_modules
+**/node_modules
+**/dist
+.git
+.github
+docs
+e2e
+playwright-report
+test-results
+Dockerfile
+fly.toml
+render.yaml
+*.md
