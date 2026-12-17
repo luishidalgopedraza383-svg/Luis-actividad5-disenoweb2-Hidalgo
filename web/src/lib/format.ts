@@ -24,8 +24,8 @@ function dayKeyOf(timestamp: number): string {
 
 export function dayLabel(timestamp: number, now: number = Date.now()): string {
   const key = dayKeyOf(timestamp)
-  if (key === dayKeyOf(now)) return 'Today'
-  if (key === dayKeyOf(now - 24 * 60 * 60 * 1000)) return 'Yesterday'
+  if (key === dayKeyOf(now)) return 'Hoy'
+  if (key === dayKeyOf(now - 24 * 60 * 60 * 1000)) return 'Ayer'
   return new Date(timestamp).toLocaleDateString(undefined, {
     month: 'long',
     day: 'numeric',
@@ -88,7 +88,7 @@ export function formatBytes(bytes: number): string {
 /** Human summary for the typing indicator, excluding the current user. */
 export function typingLabel(names: string[]): string {
   if (names.length === 0) return ''
-  if (names.length === 1) return `${names[0]} is typing`
-  if (names.length === 2) return `${names[0]} and ${names[1]} are typing`
-  return `${names.length} people are typing`
+  if (names.length === 1) return `${names[0]} está escribiendo`
+  if (names.length === 2) return `${names[0]} y ${names[1]} están escribiendo`
+  return `${names.length} personas están escribiendo`
 }

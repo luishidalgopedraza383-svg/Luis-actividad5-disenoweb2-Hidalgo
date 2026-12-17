@@ -10,7 +10,9 @@ const target = `http://localhost:${serverPort}`
 export default defineConfig({
   plugins: [vue(), tailwindcss()],
   server: {
-    port: Number(process.env.WEB_PORT ?? 5173),
+    port: Number(process.env.WEB_PORT ?? 8080),
+    // Listen on 0.0.0.0 so other devices on the LAN can reach the dev server.
+    host: true,
     strictPort: true,
     proxy: {
       '/socket.io': { target, ws: true },

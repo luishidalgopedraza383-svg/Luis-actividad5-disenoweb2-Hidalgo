@@ -18,7 +18,7 @@ function toggle() {
   <button
     type="button"
     data-testid="theme-toggle"
-    :aria-label="isDark ? 'Switch to light mode' : 'Switch to dark mode'"
+    :aria-label="isDark ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'"
     class="rounded-xl border border-zinc-300 p-1.5 transition hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800"
     @click="toggle"
   >

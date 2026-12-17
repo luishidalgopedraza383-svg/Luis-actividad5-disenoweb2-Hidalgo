@@ -36,7 +36,7 @@ export function createApp({ uploads, webDistDir = null }: AppOptions): express.E
   app.post('/api/uploads', upload.single('file'), (req, res) => {
     const file = req.file
     if (!file || file.size === 0) {
-      res.status(400).json({ error: 'Expected a non-empty "file" field' })
+      res.status(400).json({ error: 'Se esperaba un campo "file" no vacío' })
       return
     }
     const stored = uploads.put({
@@ -55,7 +55,7 @@ export function createApp({ uploads, webDistDir = null }: AppOptions): express.E
   app.get('/uploads/:id', (req, res) => {
     const stored = uploads.get(req.params.id)
     if (!stored) {
-      res.status(404).json({ error: 'Upload not found or evicted' })
+      res.status(404).json({ error: 'Subida no encontrada o caducada' })
       return
     }
     res.setHeader('Content-Type', stored.mimeType)
@@ -89,7 +89,9 @@ export function createApp({ uploads, webDistDir = null }: AppOptions): express.E
     if (err instanceof MulterError && err.code === 'LIMIT_FILE_SIZE') {
       res
         .status(413)
-        .json({ error: `File exceeds the ${Math.round(LIMITS.uploadBytes / 1024 / 1024)} MB cap` })
+        .json({
+          error: `El archivo supera el límite de ${Math.round(LIMITS.uploadBytes / 1024 / 1024)} MB`,
+        })
       return
     }
     next(err)

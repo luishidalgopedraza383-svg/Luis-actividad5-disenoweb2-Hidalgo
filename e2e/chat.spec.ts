@@ -25,25 +25,25 @@ test('two users chat in realtime', async ({ browser }) => {
 
   // --- Alice joins first and is alone.
   await join(alice, room, 'Alice')
-  await expect(alice.getByTestId('member-count')).toHaveText('1 online')
+  await expect(alice.getByTestId('member-count')).toHaveText('1 en línea')
 
   // --- Bob joins: Alice sees presence update + toast.
   await join(bob, room, 'Bob')
-  await expect(alice.getByTestId('member-count')).toHaveText('2 online')
-  await expect(alice.getByTestId('toast')).toContainText('Bob joined')
+  await expect(alice.getByTestId('member-count')).toHaveText('2 en línea')
+  await expect(alice.getByTestId('toast')).toContainText('Bob entró')
   await expect(alice.getByTestId('roster')).toContainText('Bob')
   await expect(bob.getByTestId('roster')).toContainText('Alice')
 
   // --- Bob types: Alice sees the typing indicator, Bob does not see himself.
   await bob.getByTestId('composer-input').fill('Hey Alice!')
-  await expect(alice.getByTestId('typing-indicator')).toContainText('Bob is typing')
-  await expect(bob.getByTestId('typing-indicator')).not.toContainText('typing')
+  await expect(alice.getByTestId('typing-indicator')).toContainText('Bob está escribiendo')
+  await expect(bob.getByTestId('typing-indicator')).not.toContainText('escribiendo')
 
   // --- Bob sends: both sides receive it; indicator clears for Alice.
   await bob.getByTestId('composer-send').click()
   await expect(bob.getByTestId('message-list')).toContainText('Hey Alice!')
   await expect(alice.getByTestId('message-list')).toContainText('Hey Alice!')
-  await expect(alice.getByTestId('typing-indicator')).not.toContainText('typing')
+  await expect(alice.getByTestId('typing-indicator')).not.toContainText('escribiendo')
 
   // --- Alice replies; Bob receives it.
   await alice.getByTestId('composer-input').fill('Hi Bob — realtime works 🎉')
@@ -62,12 +62,12 @@ test('two users chat in realtime', async ({ browser }) => {
   await join(cara, room, 'Cara')
   await expect(cara.getByTestId('message-list')).toContainText('Hey Alice!')
   await expect(cara.getByTestId('message-list')).toContainText('Hi Bob — realtime works 🎉')
-  await expect(cara.getByTestId('member-count')).toHaveText('3 online')
+  await expect(cara.getByTestId('member-count')).toHaveText('3 en línea')
 
   // --- Leaving updates presence for the others.
   await caraContext.close()
-  await expect(alice.getByTestId('member-count')).toHaveText('2 online')
-  await expect(alice.getByTestId('toast').last()).toContainText('Cara left')
+  await expect(alice.getByTestId('member-count')).toHaveText('2 en línea')
+  await expect(alice.getByTestId('toast').last()).toContainText('Cara salió')
 
   await aliceContext.close()
   await bobContext.close()
@@ -109,11 +109,11 @@ test('file sharing delivers an inline image', async ({ browser }) => {
 test('join page validates input and can mint a room', async ({ page }) => {
   await page.goto('/')
   await page.getByTestId('join-submit').click()
-  await expect(page.getByTestId('join-error')).toContainText('name')
+  await expect(page.getByTestId('join-error')).toContainText('nombre')
 
   await page.getByTestId('join-name').fill('Solo')
   await page.getByTestId('join-submit').click()
   // Blank room code mints a readable slug like swift-otter-3f9c.
   await expect(page).toHaveURL(/\/r\/[a-z]+-[a-z]+-[0-9a-f]{4}$/)
-  await expect(page.getByTestId('member-count')).toHaveText('1 online')
+  await expect(page.getByTestId('member-count')).toHaveText('1 en línea')
 })

@@ -120,6 +120,20 @@ export class RoomManager {
     return [...room.typing.entries()].map(([id, name]) => ({ id, name }))
   }
 
+  /**
+   * Typing indicator for a participant that is not a room member — the local
+   * AI assistant, which never joins the roster. Pass `name = null` to clear.
+   */
+  setExternalTyping(roomId: string, id: string, name: string | null): void {
+    const room = this.rooms.get(roomId)
+    if (!room) return
+    if (name) {
+      room.typing.set(id, name)
+    } else {
+      room.typing.delete(id)
+    }
+  }
+
   snapshot(roomId: string): RoomSnapshot {
     const room = this.rooms.get(roomId)
     return {

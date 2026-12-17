@@ -1,7 +1,5 @@
 @import 'tailwindcss';
 
-/* Class-based dark mode: the inline script in index.html and ThemeToggle
-   stamp `.dark` on <html>. */
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
@@ -21,11 +19,23 @@
 
   --animate-toast-in: toast-in 0.25s ease-out;
   --animate-typing-dot: typing-dot 1.2s infinite ease-in-out;
+  --animate-msg-in: msg-in 0.32s cubic-bezier(0.16, 1, 0.3, 1) both;
 
   @keyframes toast-in {
     from {
       opacity: 0;
       transform: translateY(-0.5rem);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes msg-in {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
     }
     to {
       opacity: 1;
@@ -47,6 +57,151 @@
   }
 }
 
+/* --- Background themes --------------------------------------------------
+   Applied via data-bg on <html>. Each theme is a non-glowing gradient.  */
+html[data-bg='mar'] {
+  --bg-grad: linear-gradient(135deg, #00e5ff 0%, #0057ff 100%);
+}
+html[data-bg='vino'] {
+  --bg-grad: linear-gradient(135deg, #ff3366 0%, #7a0c25 100%);
+}
+html[data-bg='anochecer'] {
+  --bg-grad: linear-gradient(135deg, #c4b5fd 0%, #3b1d7a 100%);
+}
+html[data-bg='atardecer'] {
+  --bg-grad: linear-gradient(135deg, #ffb347 0%, #8a3a0f 100%);
+}
+
+html[data-bg],
+html[data-bg=''] {
+  background-image: var(--bg-grad, linear-gradient(180deg, #f0f4f8 0%, #ffffff 100%));
+  background-attachment: fixed;
+}
+
+/* Theme UI variables — colors adapt to each background so nothing clashes. */
+html[data-bg='mar'] {
+  --bg-grad: linear-gradient(135deg, #00e5ff 0%, #0057ff 100%);
+  --ui-text: #00334d;
+  --ui-text-dim: #1a4a66;
+  --ui-border: rgba(0, 51, 77, 0.35);
+  --ui-card: rgba(255, 255, 255, 0.85);
+  --ui-card-border: rgba(0, 87, 255, 0.3);
+  --ui-input: rgba(255, 255, 255, 0.9);
+  --ui-input-border: rgba(0, 87, 255, 0.4);
+  --ui-button: #0057ff;
+  --ui-button-hover: #0047cc;
+  --ui-button-text: #ffffff;
+  --ui-shadow: rgba(0, 51, 77, 0.25);
+}
+html[data-bg='vino'] {
+  --bg-grad: linear-gradient(135deg, #ff3366 0%, #7a0c25 100%);
+  --ui-text: #4a0015;
+  --ui-text-dim: #6b1f38;
+  --ui-border: rgba(74, 0, 21, 0.35);
+  --ui-card: rgba(255, 255, 255, 0.85);
+  --ui-card-border: rgba(255, 51, 102, 0.3);
+  --ui-input: rgba(255, 255, 255, 0.9);
+  --ui-input-border: rgba(255, 51, 102, 0.4);
+  --ui-button: #ff3366;
+  --ui-button-hover: #e61e52;
+  --ui-button-text: #ffffff;
+  --ui-shadow: rgba(74, 0, 21, 0.25);
+}
+html[data-bg='anochecer'] {
+  --bg-grad: linear-gradient(135deg, #c4b5fd 0%, #3b1d7a 100%);
+  --ui-text: #2a0e52;
+  --ui-text-dim: #52307a;
+  --ui-border: rgba(42, 14, 82, 0.35);
+  --ui-card: rgba(255, 255, 255, 0.85);
+  --ui-card-border: rgba(196, 181, 253, 0.3);
+  --ui-input: rgba(255, 255, 255, 0.9);
+  --ui-input-border: rgba(196, 181, 253, 0.4);
+  --ui-button: #8b5cf6;
+  --ui-button-hover: #7c3aed;
+  --ui-button-text: #ffffff;
+  --ui-shadow: rgba(42, 14, 82, 0.25);
+}
+html[data-bg='atardecer'] {
+  --bg-grad: linear-gradient(135deg, #ffb347 0%, #8a3a0f 100%);
+  --ui-text: #4d2500;
+  --ui-text-dim: #804e26;
+  --ui-border: rgba(77, 37, 0, 0.35);
+  --ui-card: rgba(255, 255, 255, 0.85);
+  --ui-card-border: rgba(255, 179, 71, 0.3);
+  --ui-input: rgba(255, 255, 255, 0.9);
+  --ui-input-border: rgba(255, 179, 71, 0.4);
+  --ui-button: #ffb347;
+  --ui-button-hover: #f2992f;
+  --ui-button-text: #2a1000;
+  --ui-shadow: rgba(77, 37, 0, 0.25);
+}
+html[data-bg=''],
+html[data-bg='mar'] {
+  --ui-text: #00334d;
+}
+
+/* Theme UI overrides — hace que los colores de Tailwind se adapten al fondo
+   elegido para que nada desentone. Se aplican sobre las clases utilitarias
+   que ya usan los componentes. */
+html[data-bg='mar'],
+html[data-bg='vino'],
+html[data-bg='anochecer'],
+html[data-bg='atardecer'] {
+  /* superficies */
+  .bg-white,
+  .bg-zinc-100,
+  .bg-white\/85,
+  .bg-white\/95 {
+    background-color: var(--ui-card) !important;
+  }
+  .border-zinc-200,
+  .border-zinc-700,
+  .border-zinc-800,
+  .border-white\/70 {
+    border-color: var(--ui-border) !important;
+  }
+  /* textos */
+  .text-zinc-900,
+  .text-zinc-800 {
+    color: var(--ui-text) !important;
+  }
+  .text-zinc-700,
+  .text-zinc-600 {
+    color: var(--ui-text-dim) !important;
+  }
+  .text-zinc-400,
+  .text-zinc-500 {
+    color: var(--ui-text-dim) !important;
+  }
+  /* inputs */
+  input,
+  textarea,
+  .bg-zinc-100 {
+    background-color: var(--ui-input) !important;
+    border-color: var(--ui-input-border) !important;
+    color: var(--ui-text) !important;
+  }
+  /* botones */
+  .bg-brand-600,
+  .bg-zinc-100:hover {
+    background-color: var(--ui-button) !important;
+    color: var(--ui-button-text) !important;
+  }
+  .bg-brand-600:hover,
+  .bg-brand-700:hover {
+    background-color: var(--ui-button-hover) !important;
+  }
+  .text-brand-600,
+  .text-brand-600:hover {
+    color: var(--ui-button) !important;
+  }
+  .shadow-brand-950\/10,
+  .shadow-2xl,
+  .shadow-sm {
+    --tw-shadow-color: var(--ui-shadow);
+  }
+}
+
 html,
 body,
 #app {
@@ -54,7 +209,32 @@ body,
 }
 
 body {
-  @apply bg-zinc-100 text-zinc-900 antialiased dark:bg-zinc-950 dark:text-zinc-100;
+  @apply antialiased;
+  background: transparent;
+  color: var(--ui-text);
+}
+
+/* --- Assistant replies ---------------------------------------------------
+   Reads as an "answer card" instead of a plain chat bubble: a soft lavender
+   wash and a slightly deeper shadow. Colours stay muted on purpose — this
+   sits next to regular messages, it must not glow. */
+.ai-bubble {
+  background: var(--ui-card);
+  border: 1px solid var(--ui-card-border);
+  color: var(--ui-text);
+  box-shadow:
+    0 1px 2px var(--ui-shadow),
+    0 16px 32px -26px var(--ui-shadow);
+}
+
+/* Keyboard focus stays visible everywhere, in the app's own accent. */
+:focus-visible {
+  outline: 2px solid rgba(139, 92, 246, 0.65);
+  outline-offset: 2px;
+}
+
+::selection {
+  background: rgba(139, 92, 246, 0.28);
 }
 
 /* Subtle scrollbars that fit both themes. */

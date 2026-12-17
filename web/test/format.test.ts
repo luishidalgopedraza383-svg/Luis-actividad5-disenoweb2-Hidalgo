@@ -39,8 +39,8 @@ describe('groupMessages', () => {
     const yesterdayNoon = NOON - 24 * 60 * 60 * 1000
     const sections = groupMessages([msg('a', yesterdayNoon), msg('a', NOON)], NOON)
     expect(sections).toHaveLength(2)
-    expect(sections[0]?.label).toBe('Yesterday')
-    expect(sections[1]?.label).toBe('Today')
+    expect(sections[0]?.label).toBe('Ayer')
+    expect(sections[1]?.label).toBe('Hoy')
   })
 
   it('handles an empty list', () => {
@@ -51,9 +51,9 @@ describe('groupMessages', () => {
 describe('typingLabel', () => {
   it('formats one, two, and many typers', () => {
     expect(typingLabel([])).toBe('')
-    expect(typingLabel(['Ada'])).toBe('Ada is typing')
-    expect(typingLabel(['Ada', 'Bo'])).toBe('Ada and Bo are typing')
-    expect(typingLabel(['Ada', 'Bo', 'Cy'])).toBe('3 people are typing')
+    expect(typingLabel(['Ada'])).toBe('Ada está escribiendo')
+    expect(typingLabel(['Ada', 'Bo'])).toBe('Ada y Bo están escribiendo')
+    expect(typingLabel(['Ada', 'Bo', 'Cy'])).toBe('3 personas están escribiendo')
   })
 })
 

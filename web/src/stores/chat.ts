@@ -3,6 +3,7 @@ import { defineStore } from 'pinia'
 import { io, type Socket } from 'socket.io-client'
 import {
   LIMITS,
+  type AiResult,
   type ChatMessage,
   type ClientToServerEvents,
   type JoinResult,
@@ -82,7 +83,7 @@ export const useChatStore = defineStore('chat', () => {
     return target
       .timeout(ACK_TIMEOUT_MS)
       .emitWithAck('room:join', { roomId: room, name })
-      .catch(() => ({ ok: false, error: 'The server did not respond. Try again.' }) as const)
+      .catch(() => ({ ok: false, error: 'El servidor no responde. Inténtalo de nuevo.' }) as const)
   }
 
   async function join(room: string, name: string): Promise<void> {
@@ -109,12 +110,12 @@ export const useChatStore = defineStore('chat', () => {
       if (!members.value.some((member) => member.id === user.id)) {
         members.value = [...members.value, user]
       }
-      pushToast(`${user.name} joined`, 'join')
+      pushToast(`${user.name} entró`, 'join')
     })
     nextSocket.on('presence:leave', ({ userId, name: leftName }) => {
       members.value = members.value.filter((member) => member.id !== userId)
       typing.value = typing.value.filter((entry) => entry.id !== userId)
-      pushToast(`${leftName} left`, 'leave')
+      pushToast(`${leftName} salió`, 'leave')
     })
     nextSocket.on('typing:update', ({ users }) => {
       typing.value = users
@@ -137,7 +138,7 @@ export const useChatStore = defineStore('chat', () => {
           mergeHistory(result.snapshot.history)
           connection.value = 'connected'
           if (previousId && previousId !== result.self.id) {
-            pushToast('Reconnected', 'info')
+            pushToast('Reconectado', 'info')
           }
         } else {
           pushToast(result.error, 'error')
@@ -150,7 +151,7 @@ export const useChatStore = defineStore('chat', () => {
       nextSocket.once('connect_error', (error) => reject(error))
     }).catch(() => {
       leave()
-      throw new Error('Could not reach the chat server.')
+      throw new Error('No se pudo contactar con el servidor de chat.')
     })
 
     const result = await emitJoin(nextSocket, room, name)
@@ -194,7 +195,7 @@ export const useChatStore = defineStore('chat', () => {
     const result: SendResult = await current
       .timeout(ACK_TIMEOUT_MS)
       .emitWithAck('message:send', payload)
-      .catch(() => ({ ok: false, error: 'Send timed out.' }) as const)
+      .catch(() => ({ ok: false, error: 'El envío caducó sin respuesta.' }) as const)
     if (!result.ok) {
       pushToast(result.error, 'error')
       return false
@@ -208,14 +209,36 @@ export const useChatStore = defineStore('chat', () => {
     return sendMessage({ text: trimmed })
   }
 
+  /**
+   * Ask the local Ollama assistant. The ack only confirms that the question
+   * landed in the room; the answer arrives afterwards as a normal
+   * `message:new` from the bot, for everyone to see.
+   */
+  async function askAI(text: string): Promise<boolean> {
+    const current = socket.value
+    if (!current || !joined.value) return false
+    const result: AiResult = await current
+      .timeout(ACK_TIMEOUT_MS)
+      .emitWithAck('ai:ask', { text })
+      .catch(() => ({ ok: false, error: 'El servidor no responde.' }) as const)
+    if (!result.ok) {
+      pushToast(result.error, 'error')
+      return false
+    }
+    return true
+  }
+
   /** Upload via HTTP (capped server-side), then share the URL over the socket. */
   async function sendFile(file: File): Promise<boolean> {
     if (file.size === 0) {
-      pushToast('That file is empty.', 'error')
+      pushToast('Ese archivo está vacío.', 'error')
       return false
     }
     if (file.size > LIMITS.uploadBytes) {
-      pushToast(`Files are capped at ${Math.round(LIMITS.uploadBytes / 1024 / 1024)} MB.`, 'error')
+      pushToast(
+        `Los archivos admiten como máximo ${Math.round(LIMITS.uploadBytes / 1024 / 1024)} MB.`,
+        'error',
+      )
       return false
     }
     uploading.value = true
@@ -225,13 +248,13 @@ export const useChatStore = defineStore('chat', () => {
       const response = await fetch('/api/uploads', { method: 'POST', body })
       if (!response.ok) {
         const detail = (await response.json().catch(() => null)) as { error?: string } | null
-        pushToast(detail?.error ?? 'Upload failed.', 'error')
+        pushToast(detail?.error ?? 'Error al subir el archivo.', 'error')
         return false
       }
       const attachment = (await response.json()) as NonNullable<ChatMessage['attachment']>
       return await sendMessage({ attachment })
     } catch {
-      pushToast('Upload failed.', 'error')
+      pushToast('Error al subir el archivo.', 'error')
       return false
     } finally {
       uploading.value = false
@@ -264,6 +287,7 @@ export const useChatStore = defineStore('chat', () => {
     join,
     leave,
     sendText,
+    askAI,
     sendFile,
     react,
     startTyping,

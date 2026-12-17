@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import type { ChatMessage } from '@vite-chat/shared'
+import { AI_USER, type ChatMessage } from '@vite-chat/shared'
 import { formatBytes, formatTime } from '../lib/format'
 import { useChatStore } from '../stores/chat'
 
@@ -16,6 +16,9 @@ const QUICK_REACTIONS = ['👍', '❤️', '😂', '🎉', '😮', '🙏']
 
 const isImage = computed(() => props.message.attachment?.mimeType.startsWith('image/') ?? false)
 
+/** The assistant renders as a soft card rather than a plain chat bubble. */
+const isAi = computed(() => props.message.authorId === AI_USER.id)
+
 const reactionEntries = computed(() =>
   Object.entries(props.message.reactions).map(([emoji, userIds]) => ({
     emoji,
@@ -29,14 +32,22 @@ const reactionEntries = computed(() =>
   <div class="group relative" :class="isOwn ? 'flex justify-end' : ''" data-testid="message">
     <div class="max-w-[85%] sm:max-w-[70%]" :class="isOwn ? 'items-end' : ''">
       <div
-        class="relative rounded-2xl px-3.5 py-2 text-sm break-words whitespace-pre-wrap shadow-sm"
+        class="relative rounded-2xl text-sm break-words whitespace-pre-wrap shadow-sm"
         :class="[
           isOwn
-            ? 'rounded-br-md bg-brand-600 text-white'
-            : 'rounded-bl-md bg-white text-zinc-900 dark:bg-zinc-800 dark:text-zinc-100',
+            ? 'rounded-br-md bg-brand-600 px-3.5 py-2 text-white'
+            : isAi
+              ? 'ai-bubble animate-msg-in rounded-bl-md border border-brand-100 px-4 py-2.5 leading-7 text-zinc-700 dark:border-brand-800/70 dark:text-zinc-200'
+              : 'rounded-bl-md bg-white px-3.5 py-2 text-zinc-900 dark:bg-zinc-800 dark:text-zinc-100',
           isFirstOfGroup ? '' : isOwn ? 'rounded-tr-md' : 'rounded-tl-md',
         ]"
       >
+        <!-- Slim accent edge marking assistant output -->
+        <span
+          v-if="isAi"
+          aria-hidden="true"
+          class="absolute inset-y-2.5 left-0 w-[3px] rounded-full bg-brand-500/70 dark:bg-brand-400/60"
+        />
         <template v-if="message.attachment">
           <a
             v-if="isImage"
@@ -125,7 +136,7 @@ const reactionEntries = computed(() =>
         :key="emoji"
         type="button"
         :data-testid="`react-${emoji}`"
-        :aria-label="`React with ${emoji}`"
+        :aria-label="`Reaccionar con ${emoji}`"
         class="rounded-full px-1 text-sm transition hover:scale-125"
         @click="store.react(message.id, emoji)"
       >
